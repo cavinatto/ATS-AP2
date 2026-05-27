@@ -11,6 +11,13 @@ def test_fixture_usa_banco_temporario(db_path, db_connection):
     assert [produto["nome"] for produto in produtos] == ["monitor", "mouse", "teclado"]
 
 
+def test_get_db_path_normaliza_sqlite_absoluto_no_linux(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "sqlite:////tmp/test.db")
+    monkeypatch.setattr(main.os, "name", "posix")
+
+    assert main.get_db_path() == "/tmp/test.db"
+
+
 def test_teardown_remove_banco_temporario(tmp_path, monkeypatch):
     path = tmp_path / "isolado.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")

@@ -17,7 +17,11 @@ def get_db_path() -> str:
         parsed = urlparse(database_url)
         if parsed.scheme != "sqlite":
             raise ValueError("Apenas bancos SQLite sao suportados.")
-        return parsed.path.lstrip("/") if os.name == "nt" else parsed.path
+        if os.name == "nt":
+            return parsed.path.lstrip("/")
+        if parsed.path.startswith("//"):
+            return parsed.path[1:]
+        return parsed.path
     return os.getenv("DB_PATH", "geekstore.db")
 
 
